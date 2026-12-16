@@ -1,7 +1,7 @@
 {
   "name": "agy-chime",
   "displayName": "AGY Chime",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lightweight Windows notification chime plugin for Antigravity: plays customizable system or user audio on confirmation prompts, permission dialogs, and turn completion.",
   "suggestedPrompts": [
     "Open AGY Chime sound settings",

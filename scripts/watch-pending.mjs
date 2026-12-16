@@ -19,7 +19,7 @@ if (args[0] === "--delay") {
   const flagPath = args[0];
   const toolName = args[1] || "unknown";
   const parsed = Number(args[2]);
-  const delayMs = Number.isFinite(parsed) ? Math.max(200, parsed) : 1000;
+  const delayMs = Number.isFinite(parsed) ? Math.max(200, parsed) : 1800;
   if (!flagPath) process.exit(0);
 
   await new Promise((r) => setTimeout(r, delayMs));

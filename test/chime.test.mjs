@@ -67,7 +67,7 @@ describe("config", () => {
     assert.equal(def.enabled.question, true);
     assert.equal(def.volume.master, 80);
     assert.equal(def.questionDelayMs, 400);
-    assert.equal(def.permissionDelayMs, 1000);
+    assert.equal(def.permissionDelayMs, 1800);
     assert.equal(def.language, "auto");
 
     fs.writeFileSync(path.join(tmpDir, "config.json"), "{bad json", "utf8");
@@ -381,6 +381,16 @@ describe("hooks", () => {
     assert.match(log, /warn: failed to parse hook stdin JSON payload/);
     assert.match(log, /warn: unrecognized hook mode "mystery-mode"/);
     assert.match(log, /warn: update_steps payload missing args\.steps/);
+  });
+
+  test("hooks.json covers call_mcp_tool approval prompts alongside file and command tools", () => {
+    const hooks = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "hooks.json"), "utf8"));
+    const preMatcher = hooks["permission-prompt-chime"].PreToolUse[0].matcher;
+    const postMatcher = hooks["permission-prompt-chime"].PostToolUse[0].matcher;
+    for (const tool of ["write_file", "edit_file", "run_command", "call_mcp_tool"]) {
+      assert.ok(preMatcher.split("|").includes(tool), `PreToolUse matcher missing ${tool}`);
+      assert.ok(postMatcher.split("|").includes(tool), `PostToolUse matcher missing ${tool}`);
+    }
   });
 });
 

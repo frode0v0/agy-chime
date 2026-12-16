@@ -32,11 +32,13 @@ You hand a multi-step task to Antigravity, switch over to another window, review
 
 AGY Chime watches Antigravity's lifecycle hooks and plays crisp, subtle Windows system sounds only when you actually need to pay attention. If you stare at the chat pane the entire time a run executes, you don't need it.
 
-Unlike generic multi-agent chime wrappers, AGY Chime focuses **exclusively on Google Antigravity**: an embedded MCP App settings panel right in the side pane, distinct intermediate-step vs. all-steps-done cues for `update_steps`, 1-second zero-false-positive permission debouncing, and a prebuilt ~1 MB install with zero external runtime dependencies.
+Unlike generic multi-agent chime wrappers, AGY Chime focuses **exclusively on Google Antigravity**: an embedded MCP App settings panel right in the side pane, distinct intermediate-step vs. all-steps-done cues for `update_steps`, 1.8-second zero-false-positive permission debouncing, and a prebuilt ~1 MB install with zero external runtime dependencies.
 
 ## Quick start
 
 Requires **Windows 10 / 11** and **Node.js >= 20.11.0** (no Git or local build needed).
+
+You can also share this repository URL with your AI agent and ask it to install following the Quick start below.
 
 **1 · Install.** Run one line in PowerShell to download the latest prebuilt release and deploy:
 
@@ -55,12 +57,12 @@ irm https://raw.githubusercontent.com/frode0v0/agy-chime/main/install.ps1 | iex
 | Event | Hook trigger | Default sound | Behavior |
 | :-- | :-- | :-- | :-- |
 | **Confirmation question** | `PreToolUse` · `ask_question` | `Windows User Account Control.wav` | Allows dialog immediately, chimes after `400ms` so the prompt appears first |
-| **Permission approval** | `PreToolUse` + `PostToolUse` · `write_file` / `edit_file` / `run_command` | Shares confirmation sound | `1000ms` debounce — auto-approved tools finish silently; stalled approval dialogs ring |
+| **Permission approval** | `PreToolUse` + `PostToolUse` · `write_file` / `edit_file` / `run_command` / `call_mcp_tool` | Shares confirmation sound | `1800ms` debounce — auto-approved tools finish silently; stalled approval dialogs ring |
 | **Intermediate step** | `PostToolUse` · `update_steps` | `ding.wav` | Plays whenever a checklist step transitions to `done` (independent toggle) |
 | **All steps done** | `PostToolUse` · `update_steps` | `Windows Ding.wav` | Plays once every step reaches `done` or `skipped` |
 | **Turn complete** | `Stop` | `tada.wav` | Plays when the agent finishes its turn and waits for input |
 
-<sub>Compatibility note: hooks currently match Antigravity's built-in tool names (<code>ask_question</code>, <code>write_file</code>, <code>edit_file</code>, <code>run_command</code>, <code>update_steps</code>) and <code>Stop</code>. If a future Antigravity update changes tool names or payload shape, diagnostic <code>warn:</code> entries are logged to <code>hook.log</code> for quick troubleshooting.</sub>
+<sub>Compatibility note: hooks currently match Antigravity's built-in tool names (<code>ask_question</code>, <code>write_file</code>, <code>edit_file</code>, <code>run_command</code>, <code>call_mcp_tool</code>, <code>update_steps</code>) and <code>Stop</code>. If a future Antigravity update changes tool names or payload shape, diagnostic <code>warn:</code> entries are logged to <code>hook.log</code> for quick troubleshooting.</sub>
 
 ## How it works
 
@@ -133,7 +135,7 @@ npm test
 ```
 
 **Troubleshooting**
-- **No sound or settings not updating?** Confirm **AGY Chime** is enabled in **Customizations** (toggle off/on once after upgrading), check that the event checkbox and volume sliders are above `0%`, and inspect `%USERPROFILE%\.gemini\config\plugin-data\agy-chime\hook.log`.
+- **No sound or settings not updating?** Confirm **AGY Chime** is enabled in **Customizations** (toggle off/on once after upgrading), check that the event checkbox and volume sliders are above `0%`, and inspect `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-chime\hook.log`.
 - **Why 80% default master volume?** Built-in Windows sounds like `tada.wav` and `Windows User Account Control.wav` can be piercing at 100%; 80% with quadratic scaling gives a calmer baseline you can freely raise or lower.
 
 </details>

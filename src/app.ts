@@ -221,7 +221,7 @@ function detectBrowserLocale(): Locale {
   return /^zh\b/i.test(navigator.language || "") ? "zh" : "en";
 }
 
-const app = new App({ name: "AGY Chime", version: "1.0.0" }, {});
+const app = new App({ name: "AGY Chime", version: "1.0.1" }, {});
 let state: Snapshot | null = null;
 let currentLocale: Locale = detectBrowserLocale();
 
@@ -799,7 +799,7 @@ async function saveTimingAndEnabled() {
     const rawQDelay = questionDelayInput.value.trim() === "" ? NaN : Number(questionDelayInput.value);
     const rawPDelay = permissionDelayInput.value.trim() === "" ? NaN : Number(permissionDelayInput.value);
     const qDelay = Math.max(0, Math.min(5000, Number.isFinite(rawQDelay) ? Math.round(rawQDelay) : 400));
-    const pDelay = Math.max(200, Math.min(10000, Number.isFinite(rawPDelay) ? Math.round(rawPDelay) : 1000));
+    const pDelay = Math.max(200, Math.min(10000, Number.isFinite(rawPDelay) ? Math.round(rawPDelay) : 1800));
     const res = await app.callServerTool({
       name: "set_chime_config",
       arguments: {

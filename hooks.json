@@ -16,7 +16,7 @@
   "permission-prompt-chime": {
     "PreToolUse": [
       {
-        "matcher": "write_file|edit_file|run_command",
+        "matcher": "write_file|edit_file|run_command|call_mcp_tool",
         "hooks": [
           {
             "type": "command",
@@ -28,7 +28,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file|run_command",
+        "matcher": "write_file|edit_file|run_command|call_mcp_tool",
         "hooks": [
           {
             "type": "command",

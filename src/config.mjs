@@ -98,7 +98,7 @@ export function getDefaultConfig() {
       path: path.join(WINDOWS_MEDIA_DIR, "ding.wav"),
     },
     questionDelayMs: 400,
-    permissionDelayMs: 1000,
+    permissionDelayMs: 1800,
     enabled: {
       question: true,
       permission: true,

@@ -82,7 +82,7 @@ const soundSchema = z.object({
 
 const server = new McpServer({
   name: "agy-chime",
-  version: "1.0.0",
+  version: "1.0.1",
 });
 
 server.registerResource(

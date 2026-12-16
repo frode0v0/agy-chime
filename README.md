@@ -32,11 +32,13 @@
 
 AGY Chime 通过监听 Antigravity 生命周期钩子，只在真正需要你关注时播放清脆克制的 Windows 原生提示音。如果你每次都会全程紧盯对话窗口，那么你可能不需要它。
 
-相比覆盖多款 CLI 的通用提示音工具，AGY Chime 选择**只做 Antigravity、把它做深**：直接嵌入侧栏的可视化调音面板（MCP App）、对 `update_steps` 中间单步与全部完成做精细区分、1 秒权限审批防抖零误报，以及无需 `node_modules` 的预构建 ~1 MB 免编译安装。
+相比覆盖多款 CLI 的通用提示音工具，AGY Chime 选择**只做 Antigravity、把它做深**：直接嵌入侧栏的可视化调音面板（MCP App）、对 `update_steps` 中间单步与全部完成做精细区分、1.8 秒权限审批防抖零误报，以及无需 `node_modules` 的预构建 ~1 MB 免编译安装。
 
 ## 快速开始
 
 需要 **Windows 10 / 11** 与 **Node.js >= 20.11.0**（无需 Git、无需本地构建）。
+
+也可以把本仓库链接发给你的 AI Agent，让它按 README 的快速开始代为安装。
 
 **1 · 一键安装。** 在 PowerShell 中运行一行命令即可自动下载最新预构建包并部署：
 
@@ -55,12 +57,12 @@ irm https://raw.githubusercontent.com/frode0v0/agy-chime/main/install.ps1 | iex
 | 事件场景 | 钩子触发点 | 默认提示音 | 触发策略 |
 | :-- | :-- | :-- | :-- |
 | **确认提问** | `PreToolUse` · `ask_question` | `Windows User Account Control.wav` | 立即放行弹窗并在 `400ms` 后响铃（先弹窗、后响铃） |
-| **权限审批弹窗** | `PreToolUse` + `PostToolUse` · `write_file` / `edit_file` / `run_command` | 复用确认音 | `1000ms` 防抖——自动放行的工具静默通过，卡在审批弹窗时自动响铃 |
+| **权限审批弹窗** | `PreToolUse` + `PostToolUse` · `write_file` / `edit_file` / `run_command` / `call_mcp_tool` | 复用确认音 | `1800ms` 防抖——自动放行的工具静默通过，卡在审批弹窗时自动响铃 |
 | **中间单步完成** | `PostToolUse` · `update_steps` | `ding.wav` | 每推进完成 1 个步骤时播放短提示音（支持独立开关） |
 | **步骤全部完成** | `PostToolUse` · `update_steps` | `Windows Ding.wav` | 所有步骤均变为 `done` 或 `skipped` 时播放完成音 |
 | **本轮回复结束** | `Stop` | `tada.wav` | 本轮回复结束等待你输入时播放结束音 |
 
-<sub>适配说明：当前匹配 Antigravity 内置工具名 <code>ask_question</code>、<code>write_file</code>、<code>edit_file</code>、<code>run_command</code>、<code>update_steps</code> 及 <code>Stop</code> 钩子。若后续 Antigravity 升级调整了工具名或参数结构，<code>hook.log</code> 会记录 <code>warn:</code> 诊断日志，方便排查或在 Issues 中反馈更新。</sub>
+<sub>适配说明：当前匹配 Antigravity 内置工具名 <code>ask_question</code>、<code>write_file</code>、<code>edit_file</code>、<code>run_command</code>、<code>call_mcp_tool</code>、<code>update_steps</code> 及 <code>Stop</code> 钩子。若后续 Antigravity 升级调整了工具名或参数结构，<code>hook.log</code> 会记录 <code>warn:</code> 诊断日志，方便排查或在 Issues 中反馈更新。</sub>
 
 ## 工作原理
 
@@ -133,7 +135,7 @@ npm test
 ```
 
 **常见问题**
-- **安装后没有声音或更改设置未生效？** 请确认已在 **Customizations** 中启用 **AGY Chime**（升级后需开关一次重载），检查对应事件勾选与音量大于 `0%`，并查看 `%USERPROFILE%\.gemini\config\plugin-data\agy-chime\hook.log` 排查日志。
+- **安装后没有声音或更改设置未生效？** 请确认已在 **Customizations** 中启用 **AGY Chime**（升级后需开关一次重载），检查对应事件勾选与音量大于 `0%`，并查看 `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-chime\hook.log` 排查日志。
 - **为什么默认总音量是 80%？** `tada.wav` 与 `Windows User Account Control.wav` 等系统音在 100% 下偏响，80% 配合平方感知曲线更柔和舒适，随时可在设置面板自由调节。
 
 </details>

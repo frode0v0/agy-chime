@@ -1,6 +1,6 @@
 {
   "name": "agy-chime",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Lightweight Windows notification chime plugin for Antigravity",
   "license": "MIT",
