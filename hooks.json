@@ -1,0 +1,65 @@
+{
+  "ask-question-chime": {
+    "PreToolUse": [
+      {
+        "matcher": "ask_question",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/play-sound.mjs question",
+            "timeout": 8
+          }
+        ]
+      }
+    ]
+  },
+  "permission-prompt-chime": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/play-sound.mjs pre-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/play-sound.mjs post-tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "steps-done-chime": {
+    "PostToolUse": [
+      {
+        "matcher": "update_steps",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/play-sound.mjs steps-done",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "turn-stop-chime": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node scripts/play-sound.mjs stop",
+        "timeout": 10
+      }
+    ]
+  }
+}

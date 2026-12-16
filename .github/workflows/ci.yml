@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build self-contained bundles
+        run: npm run build
+
+      - name: Run unit and standalone MCP server tests
+        run: npm test
+
+      - name: Package prebuilt Windows release zip
+        run: npm run package
+
+      - name: Smoke test source install.ps1, prebuilt zip install.ps1, and uninstall.ps1
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $tmpPlugin = Join-Path $env:RUNNER_TEMP "agy-chime-smoke-$($env:GITHUB_RUN_ID)"
+          .\install.ps1 -PluginDir $tmpPlugin -SkipTests
+          if (-not (Test-Path (Join-Path $tmpPlugin "dist\server.mjs"))) { throw "dist/server.mjs missing" }
+          if (-not (Test-Path (Join-Path $tmpPlugin "dist\app.html"))) { throw "dist/app.html missing" }
+          if (Test-Path (Join-Path $tmpPlugin "node_modules")) { throw "node_modules should not be deployed" }
+          .\uninstall.ps1 -PluginDir $tmpPlugin
+          if (Test-Path $tmpPlugin) { throw "uninstall.ps1 failed to remove plugin directory" }
+
+          # Smoke test prebuilt zip extraction & zero-build install (no Git, no node_modules, no build.mjs)
+          $zipPath = Join-Path (Get-Location) "release\agy-chime-windows.zip"
+          if (-not (Test-Path $zipPath)) { throw "Prebuilt zip missing" }
+          $extractDir = Join-Path $env:RUNNER_TEMP "agy-chime-zip-$($env:GITHUB_RUN_ID)"
+          $zipPluginDir = Join-Path $env:RUNNER_TEMP "agy-chime-zip-plugin-$($env:GITHUB_RUN_ID)"
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+          & (Join-Path $extractDir "install.ps1") -PluginDir $zipPluginDir
+          if (-not (Test-Path (Join-Path $zipPluginDir "dist\server.mjs"))) { throw "Zip deploy missing dist/server.mjs" }
+          if (-not (Test-Path (Join-Path $zipPluginDir "SOUNDS.en.md"))) { throw "Zip deploy missing SOUNDS.en.md" }
+          if (Test-Path (Join-Path $zipPluginDir "node_modules")) { throw "Zip deploy should not include node_modules" }
+          & (Join-Path $extractDir "uninstall.ps1") -PluginDir $zipPluginDir
+          if (Test-Path $zipPluginDir) { throw "Zip uninstall failed" }

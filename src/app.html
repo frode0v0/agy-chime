@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AGY Chime Settings</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 12px;
+        background: var(--color-background-primary, #ffffff);
+        color: var(--color-text-primary, #1f2328);
+        font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .app {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .card {
+        border: 1px solid var(--color-border-primary, #d0d7de);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--color-background-secondary, #f6f8fa);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card-title {
+        font-weight: 600;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .btn {
+        border: 1px solid var(--color-border-primary, #d0d7de);
+        background: var(--color-background-primary, #ffffff);
+        color: var(--color-text-primary, #1f2328);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover:not(:disabled) {
+        background: var(--color-background-tertiary, #eaeef2);
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        background: var(--color-accent-primary, #2563eb);
+        color: #ffffff;
+        border-color: transparent;
+        font-weight: 500;
+      }
+      .btn-primary:hover:not(:disabled) {
+        opacity: 0.92;
+        background: var(--color-accent-primary, #2563eb);
+      }
+      code {
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11px;
+        padding: 1px 4px;
+        border-radius: 4px;
+        background: var(--color-background-tertiary, rgba(128, 128, 128, 0.16));
+      }
+      .cfg-grid {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 6px 8px;
+      }
+      .cfg-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .btn-sm {
+        padding: 3px 7px;
+        font-size: 11px;
+      }
+      .btn-danger {
+        color: #f85149;
+        border-color: rgba(248, 81, 73, 0.4);
+      }
+      .vol-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--color-text-secondary, #656d76);
+      }
+      .vol-slider {
+        width: 88px;
+        accent-color: var(--color-accent-primary, #2563eb);
+        cursor: pointer;
+      }
+      .vol-val {
+        min-width: 34px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .input {
+        flex: 1;
+        min-width: 140px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--color-border-primary, #d0d7de);
+        background: var(--color-background-primary, #ffffff);
+        color: var(--color-text-primary, #1f2328);
+        font-size: 12px;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--color-background-tertiary, #eaeef2);
+        color: var(--color-text-primary, #1f2328);
+      }
+      .badge-active {
+        background: var(--color-accent-primary, #2563eb);
+        color: #ffffff;
+        font-weight: 500;
+      }
+      .list {
+        border: 1px solid var(--color-border-primary, #d0d7de);
+        border-radius: 8px;
+        background: var(--color-background-primary, #ffffff);
+        max-height: 280px;
+        overflow-y: auto;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--color-border-secondary, #eaeef2);
+      }
+      .item:last-child { border-bottom: none; }
+      .item:hover { background: var(--color-background-secondary, #f6f8fa); }
+      .item-pinned {
+        background: var(--color-background-secondary, rgba(128, 128, 128, 0.08));
+      }
+      .item-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+      .item-name {
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .item-desc {
+        font-size: 11px;
+        color: var(--color-text-secondary, #656d76);
+      }
+      .item-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .md-drawer {
+        display: none;
+        border: 1px solid var(--color-border-primary, #d0d7de);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--color-background-primary, #ffffff);
+        max-height: 260px;
+        overflow: auto;
+      }
+      .md-drawer.open { display: block; }
+      .status {
+        font-size: 11px;
+        color: var(--color-text-secondary, #656d76);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      audio {
+        width: 100%;
+        height: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="row" style="justify-content: space-between">
+        <button class="btn btn-primary" id="openSoundsMdBtn">📄 Open SOUNDS.md</button>
+        <div class="row" style="gap: 6px">
+          <button class="btn" id="langToggleBtn" title="Switch language">🌐 中文</button>
+          <button class="btn" id="resetConfigBtn">↺ Reset Defaults</button>
+        </div>
+      </div>
+
+      <div class="md-drawer" id="mdDrawer">
+        <div class="row" style="justify-content: space-between; margin-bottom: 6px">
+          <strong id="mdTitle">SOUNDS.md</strong>
+          <button class="btn" id="closeMdBtn">Close</button>
+        </div>
+        <pre id="mdContent" style="margin: 0; white-space: pre-wrap; font-size: 12px"></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="activeConfigTitle">Active Configuration</span>
+          <div class="vol-wrap">
+            <span id="masterVolLabel">🔊 Master</span>
+            <input class="vol-slider" id="volMaster" type="range" min="0" max="100" step="1" />
+            <span class="vol-val" id="volMasterVal">80%</span>
+          </div>
+        </div>
+        <div class="cfg-grid">
+          <label class="cfg-label"><input type="checkbox" id="chkQuestion" /> <span id="lblQuestion">🔔 Confirm / Permission</span></label>
+          <div><span class="badge badge-active" id="curQuestionLabel">-</span></div>
+          <button class="btn btn-sm" id="testQuestionBtn" title="Audition confirmation sound">🔊</button>
+          <div class="vol-wrap">
+            <input class="vol-slider" id="volQuestion" type="range" min="0" max="100" step="1" />
+            <span class="vol-val" id="volQuestionVal">100%</span>
+          </div>
+
+          <label class="cfg-label"><input type="checkbox" id="chkStep" /> <span id="lblStep">🔹 Step Completed</span></label>
+          <div><span class="badge badge-active" id="curStepLabel">-</span></div>
+          <button class="btn btn-sm" id="testStepBtn" title="Audition step sound">🔊</button>
+          <div class="vol-wrap">
+            <input class="vol-slider" id="volStep" type="range" min="0" max="100" step="1" />
+            <span class="vol-val" id="volStepVal">100%</span>
+          </div>
+
+          <label class="cfg-label"><input type="checkbox" id="chkStepsDone" /> <span id="lblStepsDone">✅ All Steps Done</span></label>
+          <div><span class="badge badge-active" id="curStepsDoneLabel">-</span></div>
+          <button class="btn btn-sm" id="testStepsDoneBtn" title="Audition all-steps-done sound">🔊</button>
+          <div class="vol-wrap">
+            <input class="vol-slider" id="volStepsDone" type="range" min="0" max="100" step="1" />
+            <span class="vol-val" id="volStepsDoneVal">100%</span>
+          </div>
+
+          <label class="cfg-label"><input type="checkbox" id="chkStop" /> <span id="lblStop">🎉 Turn Complete (<code>Stop</code>)</span></label>
+          <div><span class="badge badge-active" id="curStopLabel">-</span></div>
+          <button class="btn btn-sm" id="testStopBtn" title="Audition turn-complete sound">🔊</button>
+          <div class="vol-wrap">
+            <input class="vol-slider" id="volStop" type="range" min="0" max="100" step="1" />
+            <span class="vol-val" id="volStopVal">100%</span>
+          </div>
+        </div>
+        <div class="row">
+          <label class="cfg-label"><input type="checkbox" id="chkPermission" /> <span id="lblPermission">Permission debounce</span></label>
+          <span id="lblQuestionDelay">Question delay (ms):</span>
+          <input class="input" id="questionDelayInput" type="number" min="0" max="5000" step="50" style="max-width: 82px" />
+          <span id="lblPermissionDelay">Permission debounce (ms):</span>
+          <input class="input" id="permissionDelayInput" type="number" min="200" max="10000" step="50" style="max-width: 82px" />
+        </div>
+      </div>
+
+      <div class="card" id="playerCard" style="display: none">
+        <div class="card-title">
+          <span id="playerLabel">Auditioning</span>
+          <button class="btn" id="closePlayerBtn">Hide</button>
+        </div>
+        <audio id="audioPlayer" controls autoplay></audio>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="systemSoundsTitle">Windows System Sounds (<code>%WINDIR%\Media</code>)</span>
+          <label style="font-weight: 400; font-size: 12px">
+            <input type="checkbox" id="onlyRecommendedChk" checked /> <span id="lblOnlyRecommended">Recommended only</span>
+          </label>
+        </div>
+        <input class="input" id="searchInput" placeholder="Search Windows system sounds..." />
+        <div class="list" id="systemList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="customSoundsTitle">Custom Audio (Replace System Sounds)</div>
+        <div class="row">
+          <input type="file" id="fileUploadInput" accept=".wav,.mp3,.m4a,.wma" style="display: none" />
+          <button class="btn btn-primary" id="chooseFileBtn">📁 Upload Local Audio (.wav/.mp3/.m4a/.wma)</button>
+        </div>
+        <div class="row">
+          <input class="input" id="customPathInput" placeholder="Or paste a full local audio path, e.g. D:\Audio\ding.wav" />
+          <button class="btn" id="setPathQuestionBtn">Set Confirm</button>
+          <button class="btn" id="setPathStepBtn">Set Step</button>
+          <button class="btn" id="setPathStepsDoneBtn">Set All Done</button>
+          <button class="btn" id="setPathStopBtn">Set Stop</button>
+        </div>
+        <div class="list" id="customList"></div>
+      </div>
+
+      <div class="status">
+        <span id="statusText">Ready</span>
+      </div>
+    </div>
+
+    <!-- APP_SCRIPT -->
+  </body>
+</html>
